@@ -8,6 +8,7 @@ namespace TextRecognizer.WPF.ViewModels
 {
     public class MainWindowVM : ObservableObject
     {
+        private const string NoImageError = "No image to recognize!";
         private readonly IRecognizer _englishRecognizer;
         private readonly IRecognizer _russianRecognizer;
 
@@ -102,22 +103,28 @@ namespace TextRecognizer.WPF.ViewModels
 
         private void RecognizeText()
         {
-            if (_currentFrame is null)
+            if (TryRecognize(out var result, out var meanConfidence, out var error))
             {
-                RecognizedText = "No image to recognize!";
+                RecognizedText = result;
             }
             else
             {
-                RecognizedText = Recognizer.Recognize(_currentFrame, out float meanConfidence);
-                MeanConfidence = meanConfidence;
+               RecognizedText = error;
             }
+            MeanConfidence = meanConfidence;
         }
 
         private void RecognizeIp()
         {
-            var recognizedText = Recognizer.Recognize(_currentFrame, out float meanConfidence);
-            RecognizedText = RecognizedTextFormatter.FormatAsIP(recognizedText);
-            MeanConfidence = meanConfidence;
+            if (TryRecognize(out var result, out var meanConfidence, out var error))
+            {
+                RecognizedText = RecognizedTextFormatter.FormatAsIP(result);
+            }
+            else
+            {
+                RecognizedText = error;
+            }
+            MeanConfidence = meanConfidence;            
         }
 
         private void PerformCopyImageAndRecognizeText()
@@ -130,6 +137,33 @@ namespace TextRecognizer.WPF.ViewModels
         {
             CopyImageFromClipbard();
             RecognizeIp();
+        }
+
+        private bool TryRecognize(out string? result, out float meanConfidence, out string? error)
+        {
+            meanConfidence = 0;
+            result = null;
+            error = null;
+
+            try
+            {
+                if (_currentFrame is null)
+                {
+                    error = NoImageError;
+                }
+                else
+                {
+                    result = Recognizer.Recognize(_currentFrame, out meanConfidence);
+                    MeanConfidence = meanConfidence;
+                    return true;
+                }
+            }
+            catch (Exception ex)
+            {
+                error = ex.Message;
+            }
+
+            return false;
         }
     }
 }
