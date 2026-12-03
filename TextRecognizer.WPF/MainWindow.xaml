@@ -3,98 +3,134 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:TextRecognizer.WPF"
         xmlns:vms="clr-namespace:TextRecognizer.WPF.ViewModels"
         mc:Ignorable="d"
         Title="TextRecognizer" Height="450" Width="800"
         d:DataContext="{d:DesignInstance Type=vms:MainWindowVM, IsDesignTimeCreatable=True}"
-        >
+        Padding="5">
 
     <Window.DataContext>
-        <vms:MainWindowVM/>
+        <vms:MainWindowVM />
     </Window.DataContext>
-    
-    <Grid>
+
+    <Grid Margin="5">
 
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="5"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="0.3*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="0.7*" />
+
         </Grid.RowDefinitions>
 
-        <GroupBox Grid.Row="0">
-            <StackPanel Orientation="Horizontal" Margin="5">
-                <RadioButton x:Name="EnglishRadioButton" Content="English" IsChecked="True" />
-                <RadioButton x:Name="RussianRadioButton" Content="Russian" IsChecked="False" />
-            </StackPanel>
-        </GroupBox>
+        <!-- Image -->
 
+        <Grid Grid.Row="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="3" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="5"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Row="0" Text="Image from clipboard" />
 
-            <Button  Grid.Column="0"
-                x:Name="PerformFullRecognizeActionsButton" 
-                Content="Recognize text from clipboard" 
-                Command="{Binding Path=PerformCopyImageAndRecognizeTextCommand}"/>
+            <Border
+                Grid.Row="2"
+                BorderBrush="Black"
+                BorderThickness="1">
 
-            <Button  Grid.Column="2"
-                     x:Name="PerformFullRecognizeIpButton" 
-                     Content="IP from clipboard" 
-                     Command="{Binding Path=PerformCopyImageAndRecognizeIpCommand}"/>
+                <ScrollViewer
+                    VerticalScrollBarVisibility="Visible"
+                    HorizontalScrollBarVisibility="Visible">
 
+                    <Image
+                        x:Name="ClipboardDataImage"
+                        Stretch="None"
+                        Source="{Binding Path=CurrentFrame, Mode=OneWay}" />
+                </ScrollViewer>
+            </Border>
         </Grid>
 
-            
 
-        <Button Grid.Row="3" 
-                x:Name="CopyImageFromClipboardButton" 
-                Content="Get image from clipboard" 
-                Command="{Binding Path=CopyImageFromClipbardCommand}"/>
+        <!-- Splitter -->
 
-        <ScrollViewer Grid.Row="4" 
-                      VerticalScrollBarVisibility="Visible" 
-                      HorizontalScrollBarVisibility="Visible">
-            
-            <Image  x:Name="ClipboardDataImage" Stretch="None" Source="{Binding Path=CurrentFrame, Mode=OneWay}"/>
-        </ScrollViewer>
+        <GridSplitter Grid.Row="1"
+                      Height="2"
+                      HorizontalAlignment="Stretch"
+                      VerticalAlignment="Center"
+                      ResizeDirection="Rows"
+                      ResizeBehavior="PreviousAndNext"
+                      Background="DarkGray" />
 
-        <Grid Grid.Row="5">
+        <!-- Buttons and text -->
 
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
+        <Grid Grid.Row="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="3" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-            <Button Grid.Column="0"
-                
-                x:Name="RecognizeTextButton" 
-                    Content="Recognize text" 
-                    Margin="0 0 5 0"
-                    Command="{Binding Path=RecognizeTextCommand}"/>
+            <Grid Grid.Row="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="5" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-            <Button Grid.Column="1"
-                    x:Name="RecognizeIpButton" 
-                    Content="IP"  
-                    Width="40"
-                    Command="{Binding Path=RecognizeIpCommand}"/>
+                <!-- Language selection -->
+
+                <StackPanel Grid.Row="0" Orientation="Horizontal">
+                    <TextBlock Text="Select language: " Margin="0 0 0 0" />
+                    <RadioButton x:Name="EnglishRadioButton" Content="English"
+                                 IsChecked="{Binding Path=EnglishIsSelected}" Margin="0 2 0 0" />
+                    <RadioButton x:Name="RussianRadioButton" Content="Russian"
+                                 IsChecked="{Binding Path=RussianIsSelected}" Margin="0 2 0 0" />
+                </StackPanel>
+
+                <!-- Buttons -->
+
+                <Grid Grid.Row="2">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="5" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Button Grid.Column="0"
+                                x:Name="PerformFullRecognizeActionsButton"
+                                Content="Recognize text"
+                                Command="{Binding Path=PerformCopyImageAndRecognizeTextCommand}" />
+
+                        <Button Grid.Column="2"
+                                x:Name="PerformFullRecognizeIpButton"
+                                Content="Recognize IP "
+                                Command="{Binding Path=PerformCopyImageAndRecognizeIpCommand}" />
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <TextBlock Grid.Row="1" Text="Recognize result" />
+
+            <TextBox Grid.Row="3"
+                     x:Name="RecognizedTextOutputTextBox"
+                     AcceptsReturn="True"
+                     VerticalScrollBarVisibility="Visible"
+                     HorizontalScrollBarVisibility="Visible"
+                     BorderBrush="Black"
+                     BorderThickness="1"
+                     Text="{Binding Path=RecognizedText, Mode=OneWay}" />
+
+            <Button Grid.Row="4" 
+                    x:Name="CopyResultButton"
+                    Content="Copy"
+                    HorizontalAlignment="Right"
+                    Click="CopyResultButton_OnClick"
+                    Margin="0 5 0 0"/>
+
         </Grid>
-
-        <TextBox Grid.Row="7" 
-                 x:Name="RecognizedTextOutputTextBox" 
-                 AcceptsReturn="True" 
-                 VerticalScrollBarVisibility="Visible" 
-                 HorizontalScrollBarVisibility="Visible"
-                 Text="{Binding Path=RecognizedText, Mode=OneWay}" />
 
     </Grid>
 </Window>

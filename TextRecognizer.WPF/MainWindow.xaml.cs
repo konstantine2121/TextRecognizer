@@ -10,6 +10,13 @@ namespace TextRecognizer.WPF
         public MainWindow()
         {
             InitializeComponent();         
-        }       
+        }
+
+        private void CopyResultButton_OnClick(object sender, RoutedEventArgs e)
+        {
+            var text = RecognizedTextOutputTextBox.Text ?? String.Empty;
+
+            Clipboard.SetText(text);
+        }
     }
 }
